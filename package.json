@@ -1,0 +1,20 @@
+{
+  "name": "hak5-wifi-pager-theme-viewer",
+  "version": "1.0.0",
+  "description": "Interactive web application for browsing and visualizing HAK5 WiFi Pager themes",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 serve.py",
+    "serve": "npx http-server -p 8000 -o index.html",
+    "serve-python": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "hak5",
+    "wifi-pager",
+    "theme",
+    "viewer",
+    "visualization"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  hak5-theme-viewer:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./themes:/app/themes:ro
+    container_name: hak5-theme-viewer
+    restart: unless-stopped

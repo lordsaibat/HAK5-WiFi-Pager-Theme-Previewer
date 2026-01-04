@@ -1,0 +1,7 @@
+themes/
+*.md
+start.sh
+index_*.html
+__pycache__/
+*.pyc
+.git/

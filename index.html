@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAK5 WiFi Pager Theme Visual Renderer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+
+        .theme-selector {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .theme-selector h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .theme-list {
+            list-style: none;
+        }
+
+        .theme-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #3a3a3a;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .theme-item:hover {
+            background: #4a4a4a;
+            border-left-color: #667eea;
+        }
+
+        .theme-item.active {
+            background: #667eea;
+            border-left-color: #764ba2;
+        }
+
+        .pager-display {
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        /* Simulated Pager Device */
+        .pager-device {
+            width: 520px;
+            height: 255px;
+            margin: 0 auto 40px;
+            background: #000;
+            border: 15px solid #333;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .pager-screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            image-rendering: pixelated;
+            cursor: pointer;
+        }
+
+        .screen-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .menu-item-clickable {
+            position: absolute;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .menu-item-clickable:hover {
+            opacity: 0.8;
+        }
+
+        .menu-hotspot {
+            /* Invisible hotspot for menu interaction */
+            background: transparent;
+        }
+
+        .menu-hotspot:hover {
+            /* Debug outline - shows hotspot bounds */
+            outline: 2px solid rgba(255, 255, 0, 0.5);
+            background: rgba(255, 255, 0, 0.1);
+        }
+
+        .pager-controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .pager-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .pager-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .pager-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .boot-animation-container {
+            margin-top: 40px;
+        }
+
+        .boot-frames {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .boot-frame {
+            background: #000;
+            border: 3px solid #333;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .boot-frame img {
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        .boot-frame-label {
+            color: #667eea;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* Color Palette Display */
+        .color-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .color-card {
+            background: #3a3a3a;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .color-swatch {
+            width: 100%;
+            height: 60px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 2px solid #555;
+        }
+
+        .color-name {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .color-rgb {
+            font-size: 0.75em;
+            color: #777;
+        }
+
+        /* UI Elements Display */
+        .ui-elements {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .element-section {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .element-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            border-bottom: 2px solid #4a4a4a;
+            padding-bottom: 10px;
+        }
+
+        .ui-preview {
+            background: #000;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+            min-height: 100px;
+        }
+
+        .text-preview {
+            margin: 10px 0;
+        }
+
+        .text-small { font-size: 12px; }
+        .text-medium { font-size: 16px; }
+        .text-large { font-size: 20px; }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .component-card {
+            background: #3a3a3a;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .component-title {
+            color: #764ba2;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .asset-preview {
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .asset-preview img {
+            max-width: 100%;
+            max-height: 80px;
+            image-rendering: pixelated;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .section-header {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4a4a4a;
+        }
+
+        /* Status Bar Preview */
+        .status-bar-preview {
+            background: #000;
+            height: 30px;
+            border-radius: 4px;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            justify-content: space-between;
+        }
+
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            margin: 0 5px;
+        }
+
+        /* Toggle Preview */
+        .toggle-preview {
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .canvas-preview {
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            margin: 10px 0;
+            background: #000;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin: 5px 5px 5px 0;
+        }
+
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .asset-item {
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .asset-item img {
+            max-width: 100%;
+            max-height: 60px;
+            image-rendering: pixelated;
+        }
+
+        .asset-label {
+            font-size: 0.7em;
+            color: #777;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 HAK5 WiFi Pager Theme Renderer</h1>
+            <p>Visual theme display and component previewer</p>
+        </header>
+
+        <div class="main-layout">
+            <aside class="theme-selector">
+                <h2>Select Theme</h2>
+                <ul class="theme-list" id="themeList">
+                    <li class="loading">Loading...</li>
+                </ul>
+            </aside>
+
+            <main class="pager-display" id="display">
+                <div class="loading">Select a theme to visualize</div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        class ThemeRenderer {
+            constructor() {
+                this.currentTheme = null;
+                this.themeData = null;
+                this.themePath = '';
+                this.currentScreen = 'main';
+                this.screenHistory = [];
+                this.dashboardCache = {};
+                this.mouseMoveHandler = null;
+                this.mouseLeaveHandler = null;
+                this.init();
+            }
+
+            async init() {
+                await this.loadThemeList();
+            }
+
+            async loadThemeList() {
+                try {
+                    const response = await fetch('themes/');
+                    const html = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const links = doc.querySelectorAll('a');
+                    
+                    const themes = Array.from(links)
+                        .map(link => link.getAttribute('href'))
+                        .filter(href => href && href !== '../' && !href.includes('.'))
+                        .map(href => href.replace('/', ''));
+
+                    this.renderThemeList(themes);
+                } catch (error) {
+                    console.error('Error loading themes:', error);
+                }
+            }
+
+            renderThemeList(themes) {
+                const list = document.getElementById('themeList');
+                list.innerHTML = themes.map(theme => 
+                    `<li class="theme-item" data-theme="${theme}">${theme}</li>`
+                ).join('');
+
+                document.querySelectorAll('.theme-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        document.querySelectorAll('.theme-item').forEach(i => i.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.loadTheme(e.target.dataset.theme);
+                    });
+                });
+            }
+
+            async loadTheme(themeName) {
+                const display = document.getElementById('display');
+                display.innerHTML = '<div class="loading">Loading theme...</div>';
+
+                try {
+                    this.currentTheme = themeName;
+                    this.themePath = `themes/${themeName}`;
+                    
+                    const response = await fetch(`${this.themePath}/theme.json`);
+                    this.themeData = await response.json();
+                    
+                    // Build navigation map from theme.json
+                    this.buildNavigationMap();
+                    
+                    await this.renderTheme();
+                } catch (error) {
+                    display.innerHTML = `<div class="loading">Error: ${error.message}</div>`;
+                }
+            }
+
+            buildNavigationMap() {
+                // Create a complete map of all navigation targets from theme.json
+                this.navigationMap = {};
+                
+                // Add all paths from generic_menus
+                if (this.themeData.generic_menus) {
+                    Object.entries(this.themeData.generic_menus).forEach(([key, value]) => {
+                        this.navigationMap[key] = value;
+                    });
+                }
+                
+                // Add top-level paths
+                const topLevelPaths = [
+                    'payloads_dashboard_path',
+                    'recon_dashboard_path',
+                    'payloads_for_category_list_path',
+                    'recon_payloads_dashboard_path',
+                    'filter_list_path',
+                    'pineap_ssid_pool_list_path'
+                ];
+                
+                topLevelPaths.forEach(key => {
+                    if (this.themeData[key]) {
+                        this.navigationMap[key] = this.themeData[key];
+                        // Also add without _path suffix
+                        const shortKey = key.replace('_path', '');
+                        this.navigationMap[shortKey] = this.themeData[key];
+                    }
+                });
+                
+                console.log('Navigation map built:', this.navigationMap);
+            }
+
+            async renderTheme() {
+                const display = document.getElementById('display');
+                let html = '';
+
+                // Theme Header
+                html += `
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h2 style="color: #667eea; font-size: 2.5em;">${this.currentTheme}</h2>
+                        ${this.themeData.author ? `<div class="info-badge">👤 ${this.themeData.author}</div>` : ''}
+                        ${this.themeData.theme_version ? `<div class="info-badge">v${this.themeData.theme_version}</div>` : ''}
+                        ${this.themeData.theme_framework_version ? `<div class="info-badge">Framework ${this.themeData.theme_framework_version}</div>` : ''}
+                    </div>
+                `;
+
+                // Pager Device Mockup
+                html += await this.renderPagerDevice();
+
+                // Boot Animation Section
+                html += await this.renderBootAnimation();
+
+                // Color Palette
+                if (this.themeData.color_palette) {
+                    html += this.renderColorPalette();
+                }
+
+                // Text Styles
+                html += await this.renderTextStyles();
+
+                // UI Components
+                html += await this.renderUIComponents();
+
+                // Assets Gallery
+                html += await this.renderAssetsGallery();
+
+                display.innerHTML = html;
+            }
+
+            async renderPagerDevice() {
+                let html = '<div class="section-header">📱 Interactive Pager Display (480x220)</div>';
+                
+                // Mouse coordinates display
+                html += '<div style="text-align: center; margin-bottom: 10px; font-family: monospace; color: #667eea;">';
+                html += 'Mouse: <span id="mouseCoords">X: 0, Y: 0</span>';
+                html += '</div>';
+                
+                // Control buttons
+                html += '<div class="pager-controls">';
+                html += '<button class="pager-btn" onclick="themeRenderer.goBack()" id="backBtn">← Back</button>';
+                html += '<button class="pager-btn" onclick="themeRenderer.goHome()">🏠 Home</button>';
+                html += '<button class="pager-btn" onclick="themeRenderer.reloadTheme()">🔄 Reload</button>';
+                html += '<span style="color: #aaa; margin: 0 20px;" id="screenName">Main Dashboard</span>';
+                html += '</div>';
+                
+                // Pager device
+                html += '<div class="pager-device" id="pagerDevice">';
+                html += '<div class="pager-screen" id="pagerScreen">';
+                html += '</div></div>';
+                
+                // Render the main dashboard initially
+                await this.renderScreen('main');
+                
+                return html;
+            }
+
+            setupMouseTracking() {
+                const pagerScreen = document.getElementById('pagerScreen');
+                const mouseCoords = document.getElementById('mouseCoords');
+                
+                if (!pagerScreen || !mouseCoords) {
+                    console.log('Mouse tracking elements not found');
+                    return;
+                }
+                
+                // Remove old listeners if they exist
+                if (this.mouseMoveHandler) {
+                    pagerScreen.removeEventListener('mousemove', this.mouseMoveHandler);
+                }
+                if (this.mouseLeaveHandler) {
+                    pagerScreen.removeEventListener('mouseleave', this.mouseLeaveHandler);
+                }
+                
+                // Create new handlers
+                this.mouseMoveHandler = (e) => {
+                    const rect = pagerScreen.getBoundingClientRect();
+                    const x = Math.floor(e.clientX - rect.left);
+                    const y = Math.floor(e.clientY - rect.top);
+                    mouseCoords.textContent = `X: ${x}, Y: ${y}`;
+                };
+                
+                this.mouseLeaveHandler = () => {
+                    mouseCoords.textContent = 'X: -, Y: -';
+                };
+                
+                // Attach new listeners
+                pagerScreen.addEventListener('mousemove', this.mouseMoveHandler);
+                pagerScreen.addEventListener('mouseleave', this.mouseLeaveHandler);
+                
+                console.log('Mouse tracking setup complete');
+            }
+
+            async renderScreen(screenId) {
+                this.currentScreen = screenId;
+                const screenElement = document.getElementById('pagerScreen');
+                const screenNameElement = document.getElementById('screenName');
+                const backBtn = document.getElementById('backBtn');
+                
+                if (!screenElement) return;
+                
+                // Update back button state
+                if (backBtn) {
+                    backBtn.disabled = this.screenHistory.length === 0;
+                }
+                
+                let html = '';
+                const bgColor = this.themeData.color_palette?.black || { r: 0, g: 0, b: 0 };
+                html += `<div class="screen-layer" style="background: rgb(${bgColor.r}, ${bgColor.g}, ${bgColor.b});"></div>`;
+
+                if (screenId === 'main') {
+                    // Render main dashboard
+                    const dashboardPath = this.themeData.generic_menus?.dashboard_path;
+                    if (dashboardPath) {
+                        const dashData = await this.loadDashboard(dashboardPath);
+                        if (dashData) {
+                            html += await this.renderDashboard(dashData, true);
+                            if (screenNameElement) screenNameElement.textContent = 'Main Dashboard';
+                        }
+                    }
+                } else {
+                    // Render sub-dashboard
+                    const dashData = await this.loadDashboard(screenId);
+                    if (dashData) {
+                        html += await this.renderDashboard(dashData, false);
+                        if (screenNameElement) screenNameElement.textContent = dashData.screen_name || screenId;
+                    }
+                }
+                
+                screenElement.innerHTML = html;
+                
+                // Setup mouse tracking after render
+                this.setupMouseTracking();
+            }
+
+            async loadDashboard(path) {
+                if (this.dashboardCache[path]) {
+                    return this.dashboardCache[path];
+                }
+                
+                try {
+                    const response = await fetch(`${this.themePath}/${path}`);
+                    const data = await response.json();
+                    this.dashboardCache[path] = data;
+                    return data;
+                } catch (e) {
+                    console.log('Could not load dashboard:', path, e);
+                    return null;
+                }
+            }
+
+            async renderDashboard(dashData, isMainDashboard) {
+                let html = '';
+                
+                // Handle template wrapper (some dashboards have this)
+                const data = dashData.template || dashData;
+                
+                // Render simple background_path (used by recon dashboard)
+                if (data.background_path && !data.background) {
+                    html += `<img src="${this.themePath}/${data.background_path}" 
+                             style="position: absolute; top: 0; left: 0; image-rendering: pixelated;"
+                             onerror="console.log('Failed to load background:', '${data.background_path}')">`;
+                }
+                
+                // Render background layers
+                if (data.background && data.background.layers) {
+                    for (const layer of data.background.layers) {
+                        if (layer.image_path) {
+                            html += `<img src="${this.themePath}/${layer.image_path}" 
+                                     style="position: absolute; top: ${layer.y || 0}px; left: ${layer.x || 0}px; image-rendering: pixelated;"
+                                     onerror="console.log('Failed to load:', '${layer.image_path}')">`;
+                        } else if (layer.text) {
+                            const color = this.getColor(layer.text_color_palette);
+                            const size = layer.text_size === 'large' ? '20px' : layer.text_size === 'small' ? '12px' : '16px';
+                            html += `<div style="position: absolute; top: ${layer.y || 0}px; left: ${layer.x || 0}px; color: ${color}; font-size: ${size}; font-family: 'Courier New', monospace; font-weight: bold;">${layer.text}</div>`;
+                        }
+                    }
+                }
+                
+                // Render menu items
+                const menuItems = data.menu_items || (data.pages && data.pages[0] ? data.pages[0].menu_items : null);
+                if (menuItems && menuItems.length > 0) {
+                    menuItems.forEach((item, idx) => {
+                        const itemId = `menu-item-${idx}`;
+                        const hasTarget = item.target ? true : false;
+                        
+                        // Render default layers (always visible)
+                        if (item.layers) {
+                            item.layers.forEach((layer, layerIdx) => {
+                                if (layer.image_path) {
+                                    const posX = (item.x || 0) + (layer.x || 0);
+                                    const posY = (item.y || 0) + (layer.y || 0);
+                                    html += `<img src="${this.themePath}/${layer.image_path}" 
+                                             class="${itemId} menu-layer-default"
+                                             style="position: absolute; top: ${posY}px; left: ${posX}px; image-rendering: pixelated;"
+                                             onerror="console.log('Failed to load:', '${layer.image_path}')">`;
+                                } else if (layer.text) {
+                                    const posX = (item.x || 0) + (layer.x || 0);
+                                    const posY = (item.y || 0) + (layer.y || 0);
+                                    const color = this.getColor(layer.text_color_palette);
+                                    const size = layer.text_size === 'large' ? '20px' : layer.text_size === 'small' ? '12px' : '16px';
+                                    html += `<div class="${itemId} menu-layer-default"
+                                             style="position: absolute; top: ${posY}px; left: ${posX}px; color: ${color}; font-size: ${size}; font-family: 'Courier New', monospace; font-weight: bold;">${layer.text}</div>`;
+                                } else if (layer.variable_name && layer.string_template) {
+                                    const posX = (item.x || 0) + (layer.x || 0);
+                                    const posY = (item.y || 0) + (layer.y || 0);
+                                    const color = this.getColor(layer.string_template.text_color_palette);
+                                    const size = layer.string_template.text_size === 'large' ? '20px' : 
+                                                 layer.string_template.text_size === 'small' ? '12px' : '16px';
+                                    const text = layer.variable_name.replace('$_', '').replace('_', ' ');
+                                    html += `<div class="${itemId} menu-layer-default"
+                                             style="position: absolute; top: ${posY}px; left: ${posX}px; color: ${color}; font-size: ${size}; font-family: 'Courier New', monospace;">${text}</div>`;
+                                }
+                            });
+                        }
+                        
+                        // Render selected layers (hidden by default, shown on hover)
+                        if (item.selected_layers) {
+                            item.selected_layers.forEach((layer, layerIdx) => {
+                                if (layer.image_path) {
+                                    const posX = (item.x || 0) + (layer.x || 0);
+                                    const posY = (item.y || 0) + (layer.y || 0);
+                                    html += `<img src="${this.themePath}/${layer.image_path}" 
+                                             class="${itemId} menu-layer-selected"
+                                             style="position: absolute; top: ${posY}px; left: ${posX}px; image-rendering: pixelated; display: none;"
+                                             onerror="console.log('Failed to load:', '${layer.image_path}')">`;
+                                } else if (layer.text) {
+                                    const posX = (item.x || 0) + (layer.x || 0);
+                                    const posY = (item.y || 0) + (layer.y || 0);
+                                    const color = this.getColor(layer.text_color_palette);
+                                    const size = layer.text_size === 'large' ? '20px' : layer.text_size === 'small' ? '12px' : '16px';
+                                    html += `<div class="${itemId} menu-layer-selected"
+                                             style="position: absolute; top: ${posY}px; left: ${posX}px; color: ${color}; font-size: ${size}; font-family: 'Courier New', monospace; font-weight: bold; display: none;">${layer.text}</div>`;
+                                }
+                            });
+                        }
+                        
+                        // Create invisible hotspot for mouse interaction
+                        if (hasTarget || item.selected_layers) {
+                            // Hotspot is based on the menu item position (x, y)
+                            // Layer offsets are just for rendering, not for interaction area
+                            const hotspotX = item.x || 0;
+                            const hotspotY = item.y || 0;
+                            
+                            // Standard menu item size - adjust if needed
+                            const hotspotWidth = 80;
+                            const hotspotHeight = 80;
+                            
+                            const onmouseover = `themeRenderer.showSelected('${itemId}')`;
+                            const onmouseout = `themeRenderer.hideSelected('${itemId}')`;
+                            const onclick = hasTarget ? `themeRenderer.navigateTo('${item.target}')` : '';
+                            
+                            html += `<div class="menu-hotspot"
+                                     data-item="${item.id}"
+                                     style="position: absolute; 
+                                            left: ${hotspotX}px; 
+                                            top: ${hotspotY}px; 
+                                            width: ${hotspotWidth}px; 
+                                            height: ${hotspotHeight}px;
+                                            cursor: ${hasTarget ? 'pointer' : 'default'};
+                                            z-index: 10;"
+                                     onmouseover="${onmouseover}"
+                                     onmouseout="${onmouseout}"
+                                     ${onclick ? `onclick="${onclick}"` : ''}
+                                     title="${item.id || ''} @ (${hotspotX},${hotspotY})"></div>`;
+                        }
+                    });
+                }
+                
+                // Render status bar
+                const statusBarType = data.status_bar || 'default';
+                const statusBarPath = this.themeData.status_bars?.[statusBarType];
+                if (statusBarPath) {
+                    try {
+                        const statusResponse = await fetch(`${this.themePath}/${statusBarPath}`);
+                        const statusData = await statusResponse.json();
+                        
+                        // Render battery icon
+                        if (statusData.status_bar_items?.Battery) {
+                            const battery = statusData.status_bar_items.Battery;
+                            const batteryLayers = battery.layers.charged || battery.layers.discharging;
+                            if (batteryLayers) {
+                                batteryLayers.forEach(layer => {
+                                    if (layer.image_path) {
+                                        const posX = battery.x + (layer.x || 0);
+                                        const posY = battery.y + (layer.y || 0);
+                                        html += `<img src="${this.themePath}/${layer.image_path}" 
+                                                 style="position: absolute; top: ${posY}px; left: ${posX}px; image-rendering: pixelated; z-index: 100;"
+                                                 onerror="console.log('Failed to load status icon')">`;
+                                    }
+                                });
+                            }
+                        }
+                        
+                        // Render time
+                        if (statusData.status_bar_items?.Time) {
+                            const time = statusData.status_bar_items.Time;
+                            const color = this.getColor(time.recolor_palette);
+                            html += `<div style="position: absolute; top: ${time.y}px; left: ${time.x}px; color: ${color}; font-size: 14px; font-family: 'Courier New', monospace; font-weight: bold; z-index: 100;">12:34</div>`;
+                        }
+                    } catch (e) {
+                        console.log('Could not load status bar:', e);
+                    }
+                }
+                
+                return html;
+            }
+
+            navigateTo(target) {
+                console.log('Navigate to target:', target);
+                
+                // Look up in navigation map
+                let dashboardPath = this.navigationMap[target];
+                
+                console.log('Dashboard path found:', dashboardPath);
+                
+                if (dashboardPath) {
+                    this.screenHistory.push(this.currentScreen);
+                    this.renderScreen(dashboardPath);
+                } else {
+                    console.error(`No path found for target: ${target}`);
+                    console.log('Available targets:', Object.keys(this.navigationMap));
+                }
+            }
+
+            goBack() {
+                if (this.screenHistory.length > 0) {
+                    const previousScreen = this.screenHistory.pop();
+                    this.renderScreen(previousScreen);
+                }
+            }
+
+            goHome() {
+                this.screenHistory = [];
+                this.renderScreen('main');
+            }
+
+            reloadTheme() {
+                if (this.currentTheme) {
+                    this.dashboardCache = {};
+                    this.screenHistory = [];
+                    this.loadTheme(this.currentTheme);
+                }
+            }
+
+            showSelected(itemId) {
+                // Hide default layers, show selected layers
+                document.querySelectorAll(`.${itemId}.menu-layer-default`).forEach(el => {
+                    el.style.display = 'none';
+                });
+                document.querySelectorAll(`.${itemId}.menu-layer-selected`).forEach(el => {
+                    el.style.display = 'block';
+                });
+            }
+
+            hideSelected(itemId) {
+                // Show default layers, hide selected layers
+                document.querySelectorAll(`.${itemId}.menu-layer-default`).forEach(el => {
+                    el.style.display = 'block';
+                });
+                document.querySelectorAll(`.${itemId}.menu-layer-selected`).forEach(el => {
+                    el.style.display = 'none';
+                });
+            }
+
+            async renderBootAnimation() {
+                let html = '<div class="boot-animation-container">';
+                html += '<div class="section-header">🚀 Boot Animation</div>';
+                
+                const bootPath = this.themeData.boot_spinner_path;
+                if (!bootPath) {
+                    html += '<p style="color: #777;">No boot animation defined</p>';
+                    html += '</div>';
+                    return html;
+                }
+                
+                try {
+                    const response = await fetch(`${this.themePath}/${bootPath}`);
+                    const bootData = await response.json();
+                    
+                    if (bootData.animation && bootData.animation.frames) {
+                        html += `<p style="color: #aaa; margin-bottom: 15px;">${bootData.animation.frames.length} frames</p>`;
+                        html += '<div class="boot-frames">';
+                        
+                        bootData.animation.frames.forEach((frame, idx) => {
+                            if (frame.image_path) {
+                                html += `
+                                    <div class="boot-frame">
+                                        <img src="${this.themePath}/${frame.image_path}" 
+                                             alt="Frame ${idx + 1}"
+                                             onerror="this.parentElement.style.display='none'">
+                                        <div class="boot-frame-label">Frame ${idx + 1}</div>
+                                    </div>
+                                `;
+                            }
+                        });
+                        
+                        html += '</div>';
+                    } else {
+                        html += '<p style="color: #777;">No animation frames found</p>';
+                    }
+                } catch (e) {
+                    console.log('Could not load boot animation:', e);
+                    html += '<p style="color: #777;">Could not load boot animation</p>';
+                }
+                
+                html += '</div>';
+                return html;
+            }
+
+            renderColorPalette() {
+                let html = '<div class="section-header">🎨 Color Palette</div>';
+                html += '<div class="color-showcase">';
+                
+                for (const [name, rgb] of Object.entries(this.themeData.color_palette)) {
+                    const color = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+                    html += `
+                        <div class="color-card">
+                            <div class="color-swatch" style="background: ${color};"></div>
+                            <div class="color-name">${name}</div>
+                            <div class="color-rgb">${rgb.r}, ${rgb.g}, ${rgb.b}</div>
+                        </div>
+                    `;
+                }
+                
+                html += '</div>';
+                return html;
+            }
+
+            async renderTextStyles() {
+                let html = '<div class="section-header">📝 Text Styles</div>';
+                html += '<div class="component-grid">';
+
+                // Get sample text templates
+                const templates = this.themeData.string_templates || {};
+                const samples = [
+                    { name: 'string', label: 'Default String' },
+                    { name: 'string_title', label: 'Title String' },
+                    { name: 'selected_string', label: 'Selected String' }
+                ];
+
+                for (const sample of samples) {
+                    if (templates[sample.name]) {
+                        html += `<div class="component-card"><div class="component-title">${sample.label}</div>`;
+                        
+                        try {
+                            const response = await fetch(`${this.themePath}/${templates[sample.name]}`);
+                            if (response.ok) {
+                                const data = await response.json();
+                                const color = this.getColor(data.text_color_palette);
+                                const size = data.text_size || 'medium';
+                                html += `
+                                    <div class="ui-preview">
+                                        <div class="text-preview text-${size}" style="color: ${color};">
+                                            Sample Text (${size}) - ${data.text_color_palette || 'default'}
+                                        </div>
+                                        <div style="font-size: 0.8em; color: #777; margin-top: 5px;">
+                                            Color: ${data.text_color_palette || 'none'}, Size: ${data.text_size || 'none'}
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                html += `<div class="ui-preview" style="color: #777;">Failed to load</div>`;
+                            }
+                        } catch (e) {
+                            console.log('Could not load text template:', sample.name, e);
+                            html += `<div class="ui-preview" style="color: #777;">Error loading</div>`;
+                        }
+                        
+                        html += '</div>';
+                    }
+                }
+
+                html += '</div>';
+                return html;
+            }
+
+            async loadTextTemplates(templates, samples) {
+                for (const sample of samples) {
+                    if (templates[sample.name]) {
+                        try {
+                            const response = await fetch(`${this.themePath}/${templates[sample.name]}`);
+                            if (!response.ok) {
+                                console.log(`Could not load ${sample.name}:`, response.status);
+                                continue;
+                            }
+                            const data = await response.json();
+                            const element = document.getElementById(`text-${sample.name}`);
+                            if (element) {
+                                const color = this.getColor(data.text_color_palette);
+                                const size = data.text_size || 'medium';
+                                element.innerHTML = `
+                                    <div class="ui-preview">
+                                        <div class="text-preview text-${size}" style="color: ${color};">
+                                            Sample Text (${size}) - ${data.text_color_palette || 'default'}
+                                        </div>
+                                        <div style="font-size: 0.8em; color: #777; margin-top: 5px;">
+                                            Color: ${data.text_color_palette}, Size: ${data.text_size}
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        } catch (e) {
+                            console.log('Could not load text template:', sample.name, e);
+                        }
+                    }
+                }
+            }
+
+            async renderUIComponents() {
+                let html = '<div class="section-header">🎛️ UI Components</div>';
+                html += '<div class="component-grid">';
+
+                // Toggle Templates
+                if (this.themeData.toggle_templates) {
+                    for (const [name, path] of Object.entries(this.themeData.toggle_templates)) {
+                        html += `<div class="component-card"><div class="component-title">Toggle: ${name}</div>`;
+                        
+                        try {
+                            const response = await fetch(`${this.themePath}/${path}`);
+                            if (response.ok) {
+                                const data = await response.json();
+                                html += '<div class="asset-preview">';
+                                
+                                if (data.enabled) {
+                                    html += '<div style="display: inline-block; margin: 10px; vertical-align: top;">';
+                                    html += '<div style="font-size: 0.8em; color: #aaa; margin-bottom: 5px;">Enabled</div>';
+                                    html += '<div style="position: relative; width: 40px; height: 30px; background: #000; border: 1px solid #333;">';
+                                    for (const layer of data.enabled) {
+                                        if (layer.image_path) {
+                                            html += `<img src="${this.themePath}/${layer.image_path}" 
+                                                     style="position: absolute; left: ${layer.x}px; top: ${layer.y}px; image-rendering: pixelated;" 
+                                                     onerror="this.style.display='none'">`;
+                                        }
+                                    }
+                                    html += '</div></div>';
+                                }
+                                
+                                if (data.disabled) {
+                                    html += '<div style="display: inline-block; margin: 10px; vertical-align: top;">';
+                                    html += '<div style="font-size: 0.8em; color: #aaa; margin-bottom: 5px;">Disabled</div>';
+                                    html += '<div style="position: relative; width: 40px; height: 30px; background: #000; border: 1px solid #333;">';
+                                    for (const layer of data.disabled) {
+                                        if (layer.image_path) {
+                                            html += `<img src="${this.themePath}/${layer.image_path}" 
+                                                     style="position: absolute; left: ${layer.x}px; top: ${layer.y}px; image-rendering: pixelated;" 
+                                                     onerror="this.style.display='none'">`;
+                                        }
+                                    }
+                                    html += '</div></div>';
+                                }
+                                
+                                html += '</div>';
+                            } else {
+                                html += '<div class="asset-preview" style="color: #777;">Failed to load</div>';
+                            }
+                        } catch (e) {
+                            console.log('Could not load toggle:', name, e);
+                            html += '<div class="asset-preview" style="color: #777;">Error loading</div>';
+                        }
+                        
+                        html += '</div>';
+                    }
+                }
+
+                // Signal Templates
+                if (this.themeData.signal_templates) {
+                    for (const [name, path] of Object.entries(this.themeData.signal_templates)) {
+                        html += `<div class="component-card"><div class="component-title">Signal: ${name}</div>`;
+                        
+                        try {
+                            const response = await fetch(`${this.themePath}/${path}`);
+                            if (response.ok) {
+                                const data = await response.json();
+                                html += '<div class="asset-preview">';
+                                
+                                // Show different signal strengths if available
+                                for (const [key, layers] of Object.entries(data)) {
+                                    if (Array.isArray(layers)) {
+                                        html += `<div style="display: inline-block; margin: 5px; vertical-align: top;">`;
+                                        html += `<div style="font-size: 0.7em; color: #aaa; margin-bottom: 3px;">${key}</div>`;
+                                        html += '<div style="position: relative; width: 30px; height: 30px; background: #000; border: 1px solid #333;">';
+                                        for (const layer of layers) {
+                                            if (layer.image_path) {
+                                                html += `<img src="${this.themePath}/${layer.image_path}" 
+                                                         style="position: absolute; left: ${layer.x || 0}px; top: ${layer.y || 0}px; image-rendering: pixelated;" 
+                                                         onerror="this.style.display='none'">`;
+                                            }
+                                        }
+                                        html += '</div></div>';
+                                    }
+                                }
+                                
+                                html += '</div>';
+                            } else {
+                                html += '<div class="asset-preview" style="color: #777;">Failed to load</div>';
+                            }
+                        } catch (e) {
+                            console.log('Could not load signal:', name, e);
+                            html += '<div class="asset-preview" style="color: #777;">Error loading</div>';
+                        }
+                        
+                        html += '</div>';
+                    }
+                }
+
+                html += '</div>';
+                return html;
+            }
+
+            async loadComponents() {
+                // Load toggles
+                if (this.themeData.toggle_templates) {
+                    for (const [name, path] of Object.entries(this.themeData.toggle_templates)) {
+                        try {
+                            const response = await fetch(`${this.themePath}/${path}`);
+                            if (!response.ok) {
+                                console.log(`Could not load toggle ${name}:`, response.status);
+                                continue;
+                            }
+                            const data = await response.json();
+                            const elementId = `toggle-${name.replace(/[^a-z0-9]/gi, '-')}`;
+                            const element = document.getElementById(elementId);
+                            if (element && data.enabled) {
+                                let toggleHtml = '<div class="asset-preview">';
+                                toggleHtml += '<div style="display: inline-block; margin: 10px; position: relative; width: 40px; height: 30px;">';
+                                toggleHtml += '<div style="position: relative;">Enabled:</div>';
+                                for (const layer of data.enabled) {
+                                    if (layer.image_path) {
+                                        toggleHtml += `<img src="${this.themePath}/${layer.image_path}" 
+                                                       style="position: absolute; left: ${layer.x}px; top: ${layer.y}px; image-rendering: pixelated;" 
+                                                       onerror="this.style.display='none'">`;
+                                    }
+                                }
+                                toggleHtml += '</div>';
+                                
+                                if (data.disabled) {
+                                    toggleHtml += '<div style="display: inline-block; margin: 10px; position: relative; width: 40px; height: 30px;">';
+                                    toggleHtml += '<div style="position: relative;">Disabled:</div>';
+                                    for (const layer of data.disabled) {
+                                        if (layer.image_path) {
+                                            toggleHtml += `<img src="${this.themePath}/${layer.image_path}" 
+                                                           style="position: absolute; left: ${layer.x}px; top: ${layer.y}px; image-rendering: pixelated;" 
+                                                           onerror="this.style.display='none'">`;
+                                        }
+                                    }
+                                    toggleHtml += '</div>';
+                                }
+                                toggleHtml += '</div>';
+                                element.innerHTML = toggleHtml;
+                            }
+                        } catch (e) {
+                            console.log('Could not load toggle:', name, e);
+                        }
+                    }
+                }
+                
+                // Load signals
+                if (this.themeData.signal_templates) {
+                    for (const [name, path] of Object.entries(this.themeData.signal_templates)) {
+                        try {
+                            const response = await fetch(`${this.themePath}/${path}`);
+                            if (!response.ok) continue;
+                            const data = await response.json();
+                            const elementId = `signal-${name.replace(/[^a-z0-9]/gi, '-')}`;
+                            const element = document.getElementById(elementId);
+                            if (element) {
+                                let signalHtml = '<div class="asset-preview">';
+                                // Show different signal strengths if available
+                                for (const [key, layers] of Object.entries(data)) {
+                                    if (Array.isArray(layers)) {
+                                        signalHtml += `<div style="display: inline-block; margin: 5px; text-align: center;">`;
+                                        signalHtml += `<div style="font-size: 0.8em;">${key}</div>`;
+                                        signalHtml += '<div style="position: relative; width: 30px; height: 30px;">';
+                                        for (const layer of layers) {
+                                            if (layer.image_path) {
+                                                signalHtml += `<img src="${this.themePath}/${layer.image_path}" 
+                                                               style="position: absolute; left: ${layer.x || 0}px; top: ${layer.y || 0}px; image-rendering: pixelated;" 
+                                                               onerror="this.style.display='none'">`;
+                                            }
+                                        }
+                                        signalHtml += '</div></div>';
+                                    }
+                                }
+                                signalHtml += '</div>';
+                                element.innerHTML = signalHtml;
+                            }
+                        } catch (e) {
+                            console.log('Could not load signal:', name, e);
+                        }
+                    }
+                }
+            }
+
+            async renderAssetsGallery() {
+                let html = '<div class="section-header">🖼️ Theme Assets</div>';
+                
+                try {
+                    // Get all assets recursively
+                    const allAssets = await this.getAllAssets(`${this.themePath}/assets/`);
+                    
+                    if (allAssets.length > 0) {
+                        html += `<p style="color: #aaa; margin-bottom: 15px;">Found ${allAssets.length} assets</p>`;
+                        html += '<div class="asset-grid">';
+                        
+                        // Show ALL assets
+                        allAssets.forEach(assetPath => {
+                            const name = assetPath.split('/').pop();
+                            html += `
+                                <div class="asset-item">
+                                    <img src="${this.themePath}/assets/${assetPath}" alt="${name}"
+                                         onerror="this.parentElement.style.display='none'">
+                                    <div class="asset-label">${assetPath}</div>
+                                </div>
+                            `;
+                        });
+                        
+                        html += '</div>';
+                    } else {
+                        html += '<p style="color: #777;">No assets found</p>';
+                    }
+                } catch (e) {
+                    html += '<p style="color: #777;">Could not load assets</p>';
+                }
+                
+                return html;
+            }
+
+            async getAllAssets(basePath, subPath = '') {
+                const assets = [];
+                try {
+                    const response = await fetch(basePath + subPath);
+                    const text = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(text, 'text/html');
+                    const links = doc.querySelectorAll('a');
+                    
+                    for (const link of links) {
+                        const href = link.getAttribute('href');
+                        if (!href || href === '../') continue;
+                        
+                        const fullPath = subPath + href;
+                        
+                        // If it's an image file
+                        if (href.match(/\.(png|jpg|jpeg|gif)$/i)) {
+                            assets.push(fullPath.replace('/', ''));
+                        }
+                        // If it's a directory, recurse
+                        else if (href.endsWith('/')) {
+                            const subAssets = await this.getAllAssets(basePath, fullPath);
+                            assets.push(...subAssets);
+                        }
+                    }
+                } catch (e) {
+                    console.log('Error loading assets from:', basePath + subPath, e);
+                }
+                return assets;
+            }
+
+            getColor(paletteName) {
+                if (!paletteName || !this.themeData.color_palette) return '#fff';
+                const color = this.themeData.color_palette[paletteName];
+                if (!color) return '#fff';
+                return `rgb(${color.r}, ${color.g}, ${color.b})`;
+            }
+        }
+
+        // Initialize
+        let themeRenderer;
+        window.addEventListener('DOMContentLoaded', () => {
+            themeRenderer = new ThemeRenderer();
+        });
+    </script>
+</body>
+</html>
