@@ -10,6 +10,23 @@ An interactive web application that **visually renders** HAK5 WiFi Pager themes,
 - 📝 **Text Style Preview** - View different text sizes and colors
 - 🖼️ **Asset Gallery** - Browse all theme images and graphics
 - 🔄 **Interactive Theme Switcher** - Instantly compare different themes visually
+- 🐭 **Live mouse cordinates** - See the location of the icons on the pager screen for better positioning.
+
+## Screenshots
+
+![Homescreen](./docs/homescreen.png) 
+
+![Theme loaded](./docs/theme_loaded.png) 
+
+![Bootscreen preview](./docs/boot_animation_preview.png) 
+
+![Color palete preview](./docs/color_palete_preview.png) 
+
+![Text style preview](./docs/text_style_previews.png) 
+
+![Theme assets preview](./docs/theme_assets_preview.png)
+
+![UI components preview](./docs/ui_components_previews.png) 
 
 ## Quick Start
 
@@ -67,13 +84,15 @@ Then open: http://localhost:8000/index.html
 ## Usage
 
 1. **Select a Theme**: Click on any theme name in the left sidebar
-2. **View the Visual Render**: See how the theme looks on the pager device
+2. **Click the home icon**: This loads the pager theme into the display window
+2a. **Click on reload icon**: To reload all the asset files after changing positions of items.
+3. **View the Visual Render**: See how the theme looks on the pager device
    - **Pager Display**: 480x220 mockup with actual backgrounds
    - **Color Palette**: All theme colors rendered as swatches
    - **Text Styles**: See how different text appears (size, color)
    - **UI Components**: View toggles, signals, and other controls
    - **Assets**: Browse all theme images
-3. **Compare Themes**: Click different themes to see visual differences instantly
+4. **Compare Themes**: Click different themes to see visual differences instantly
 
 ## What Gets Rendered
 
@@ -167,6 +186,7 @@ docker-compose up --build
 - Not all themes have dashboard backgrounds
 - The display shows black by default (like the real device)
 - Background images load from component JSON files
+- Click the **Home button** on the pager display.
 
 ## Advanced: How It Works
 
